@@ -13,6 +13,13 @@ SELECT r.DATE_TIME::TIMESTAMP AS DATE_TIME,
        -- ① Kalan altı alanın tip dönüşümünü yazın.
        --   LATITUDE ve LONGITUDE DOUBLE; MINIMUM_SPEED, MAXIMUM_SPEED, AVERAGE_SPEED ve NUMBER_OF_VEHICLES BIGINT olur.
        --   Her satır aynı kalıpta yazılır: r.ALAN::TIP AS ALAN,
+       r.LATITUDE::DOUBLE AS LATITUDE,
+       r.LONGITUDE::DOUBLE AS LONGITUDE,
+       r.MINIMUM_SPEED::BIGINT AS MINIMUM_SPEED,
+       r.MAXIMUM_SPEED::BIGINT AS MAXIMUM_SPEED,
+       r.AVERAGE_SPEED::BIGINT AS AVERAGE_SPEED,
+       r.NUMBER_OF_VEHICLES::BIGINT AS NUMBER_OF_VEHICLES,
+
 
        parse_filename(filename) AS _kaynak_dosya,
        -- Çekim zamanı dosya adının ilk 16 karakterinden okunur: 2024-02-02T01-10, 2 Şubat 01:10 olur.
@@ -26,6 +33,10 @@ DESCRIBE trafik_api;
 -- Adım 3: çekim başına kayıt sayısı
 -- ② Çekim zamanına göre kayıt sayısını veren sorguyu yazın.
 --   trafik_api görünümünden _cekim_zamani ve count(*): SELECT ... GROUP BY ...
+SELECT _cekim_zamani, count(*) AS kayit
+FROM trafik_api
+GROUP BY _cekim_zamani
+ORDER BY _cekim_zamani;
 
 
 -- Adım 4: ilk çekimin son saatleri kaynak dosyayla karşılaştırılır
@@ -44,3 +55,7 @@ ORDER BY c.saat;
 
 -- İleri görev: ilk çekim 21:00-23:00 arasında kaç aracı eksik saydı? İkinci çekimin araç toplamından ilk çekiminkini
 -- çıkaran sorguyu yazın. sum(...) FILTER (WHERE ...) toplamı yalnızca koşulu sağlayan satırlarla alır.
+SELECT sum(NUMBER_OF_VEHICLES) FILTER (WHERE _cekim_zamani = TIMESTAMP '2024-02-03 01:10')
+     - sum(NUMBER_OF_VEHICLES) FILTER (WHERE _cekim_zamani = TIMESTAMP '2024-02-02 01:10') AS eksik_arac
+FROM trafik_api
+WHERE hour(DATE_TIME) BETWEEN 21 AND 23;

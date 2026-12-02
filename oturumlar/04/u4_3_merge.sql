@@ -43,6 +43,13 @@ PARTITIONED BY (month(DATE_TIME));
 --   - Kaynakta aynı ölçüm iki çekimle gelir. USING içindeki sorgu her ölçümü tek satıra indirir; en son çekim kazanır.
 --   - Anahtar DATE_TIME ve GEOHASH.
 --   - Eşleşen satır yalnızca daha yeni bir çekimle güncellenir; eşleşmeyen satır eklenir.
+MERGE INTO lake.silver.trafik AS h
+USING (SELECT * FROM trafik_api
+       QUALIFY row_number() OVER (PARTITION BY DATE_TIME, GEOHASH
+                                  ORDER BY _cekim_zamani DESC) = 1) AS k
+ON h.DATE_TIME = k.DATE_TIME AND h.GEOHASH = k.GEOHASH
+WHEN MATCHED AND k._cekim_zamani > h._cekim_zamani THEN UPDATE BY NAME
+WHEN NOT MATCHED THEN INSERT BY NAME;
 
 
 
@@ -94,3 +101,7 @@ FROM on_parca;
 
 -- İleri görev: kazanan satırlar hangi dosyadan geldi? lake.silver.trafik tablosunda _kaynak_dosya kolonuna göre satır
 -- sayısını veren sorguyu yazın.
+SELECT _kaynak_dosya, count(*) AS satir
+FROM lake.silver.trafik
+GROUP BY ALL
+ORDER BY _kaynak_dosya;

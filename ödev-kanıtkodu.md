@@ -13,3 +13,8 @@ Oturum 4 Görevi (Kanıt Kodu: 9C3729)
 • Trafik silver tablosu: TAMAM (1.071.915 satır; Ocak 957.453, 1 Şubat 57.164, 2 Şubat 57.298, kaynakla fark yok)
 • Tekrar çalıştırma: TAMAM (Dosya ikinci kez çalıştı; satır, araç ve snapshot sayısı değişmedi)
 
+Oturum 6 Görevi (Kanıt Kodu: BF598A)
+• Ödev dosyası: TAMAM (CREATE var, performans notunun üç sorusu cevaplı)
+• Köprü gold tablosu: TAMAM (40.083 satır, 207.834 ölçüm)
+• Haftalık tablo: TAMAM (37.226 satır, 1 dosya; gecen_hafta ve fark doğru)
+• Tekrar çalıştırma: TAMAM (Dosya Spark'ta ikinci kez çalıştı; satır sayısı ve farkların toplamı değişmedi)

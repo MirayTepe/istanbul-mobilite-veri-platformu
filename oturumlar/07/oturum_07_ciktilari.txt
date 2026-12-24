@@ -1,0 +1,117 @@
+================================================================================
+DATA ENGINEERING BOOTCAMP - OTURUM 7: UYGULAMA ÇIKTILARI VE ÖZETİ
+================================================================================
+
+1. ORTAM KURULUMU (make oturum N=07)
+--------------------------------------------------------------------------------
+- topic: turnike (21.153 baslangic olayi, 08:00 - 08:30 araligi)
+- Eklenen dosyalar: akis/deneme.sql, akis/u7_2_pencere.sql, akis/u7_3_gec.sql,
+  akis/u7_4_alarm.sql, oturumlar/07/OKU-BENI.md, akis.py, akis.sh, olay.py, olay.sh
+
+================================================================================
+2. UYGULAMA 1: KAFKA PARTITION, ANAHTAR (KEY) VE CONSUMER GROUP LAG
+================================================================================
+A) 'durak' anahtari ile 12 olay yazildi:
+   - SISLI    -> Partition 0 (offset 0-3)
+   - TAKSIM   -> Partition 1 (offset 0-3)
+   - YENIKAPI -> Partition 2 (offset 0-3)
+   - 'operasyon' grubu 12 olayi okudu ve offset kaydetti (CURRENT-OFFSET = 4).
+
+B) 'hat' (M2) anahtari ile 12 olay daha yazildi:
+   - Tum mesajlar ayni anahtara (M2) sahip oldugu icin Partition 1'e gitti (offset 4-15).
+
+C) Consumer Group LAG Durumu (kafka-consumer-groups.sh --describe --group operasyon):
+   GROUP       TOPIC    PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG
+   operasyon   deneme   0          4               4               0
+   operasyon   deneme   1          4               16              12
+   operasyon   deneme   2          4               4               0
+
+================================================================================
+3. UYGULAMA 2: OLAY ZAMANI (zaman) vs. VARIS ZAMANI (gelis_zamani)
+   Dosya: akis/u7_2_pencere.sql (complete modu)
+================================================================================
+A) Olay Zamanina (zaman) Gore Sonuc:
+   pencere           durak   gecis
+   2024-01-16 08:00  TAKSIM     87
+   2024-01-16 08:05  TAKSIM     91
+   2024-01-16 08:10  TAKSIM     93
+   2024-01-16 08:15  TAKSIM     92
+   2024-01-16 08:20  TAKSIM     99
+   2024-01-16 08:25  TAKSIM    100
+
+B) Varis Zamanina (gelis_zamani) Gore Sonuc:
+   pencere           durak   gecis
+   2024-01-16 08:00  TAKSIM     87
+   2024-01-16 08:05  TAKSIM     64  (-27 geciken olay)
+   2024-01-16 08:10  TAKSIM     93
+   2024-01-16 08:15  TAKSIM     92
+   2024-01-16 08:20  TAKSIM    126  (+27 geciken olay 08:24'te geldi)
+   2024-01-16 08:25  TAKSIM    100
+
+================================================================================
+4. UYGULAMA 3: GEC GELEN VE IKI KEZ GELEN GECISLER
+   Dosya: akis/u7_3_gec.sql (append modu, Esik: 700)
+================================================================================
+1. Calistirma (DISTINCT + Bekleme 5 dakika):
+   - Taksim 08:05: 64 (Gec gelen 27 olay kacirildi)
+   - Sisli  08:05: 661
+   - Cikti satiri: 8 satir (08:00, 08:05, 08:10, 08:15 pencereleri kapandi)
+
+2. Calistirma (DISTINCT + Bekleme 15 dakika):
+   - Taksim 08:05: 91 (Gec gelen 27 olay yakalandi - GERCEK DEGER)
+   - Sisli  08:05: 661 (GERCEK DEGER - 700 esigini gecmiyor)
+   - Cikti satiri: 4 satir (Watermark en fazla 08:14:59'a ilerledigi icin 08:10 ve 08:15
+     pencereleri henuz kapanmadi ve append modunda yazdirilmadi)
+
+3. Calistirma (DISTINCT yok + Bekleme 15 dakika):
+   - Taksim 08:05: 91
+   - Sisli  08:05: 707 (46 mukerrer kayit cift sayildigi icin 700 esigini gecti - SAHTE ALARM)
+
+SOHBET OZETI:
+- 1. Calistirma: Taksim 08.05 = 64, Sisli 08.05 = 661
+- 2. Calistirma: Taksim 08.05 = 91, Sisli 08.05 = 661
+- 3. Calistirma: Taksim 08.05 = 91, Sisli 08.05 = 707
+- Onerilen bekleme suresi: 15 dakika + DISTINCT (tekillestirme)
+
+ILERI GOREV (Iki kez gelen gecisler hangi turnikeden?):
+- Turnike: SISLI-3 (2024-01-16 08:05 penceresinde 46 adet olay_id 2'ser kez geldi)
+
+================================================================================
+5. UYGULAMA 4: ALARM TABLOSU VE CHECKPOINT (lake.gold.durak_alarm)
+   Dosya: akis/u7_4_alarm.sql (WATERMARK zaman DELAY OF INTERVAL 5 MINUTES, Esik >= 700)
+================================================================================
+- 1. Calistirma (Ilk calistirma): 21.153 olay okundu -> Tabloya 5 satir eklendi.
+- 2. Calistirma (Degisiklik yapmadan tekrar): 0 olay okundu -> 0 satir eklendi (Checkpoint).
+- 3. Calistirma (olay.sh devam sonrasi): 7.660 yeni olay okundu -> 4 satir eklendi.
+
+SOHBET OZETI (Uc calistirmada eklenen satir sayilari):
+5, 0, 4 (Toplam 9 satir)
+
+lake.gold.durak_alarm Son Tablo Icerigi (9 Satir):
+pencere           durak     gecis
+2024-01-16 08:00  YENIKAPI    828
+2024-01-16 08:05  YENIKAPI    865
+2024-01-16 08:10  YENIKAPI    898
+2024-01-16 08:15  SISLI       711
+2024-01-16 08:15  YENIKAPI    935
+2024-01-16 08:20  SISLI       736
+2024-01-16 08:20  YENIKAPI    971
+2024-01-16 08:25  SISLI       763
+2024-01-16 08:25  YENIKAPI  1.008
+
+ILERI GOREV (Tablonun Snapshot'lari - DuckDB iceberg_snapshots):
+sequence_number | timestamp_ms            | operation | eklenen_satir | toplam_satir
+1               | 2026-12-24 22:08:12.254 | append    | NULL          | 0
+2               | 2026-12-24 22:08:14.653 | append    | NULL          | 0
+3               | 2026-12-24 22:08:16.444 | append    | NULL          | 0
+4               | 2026-12-24 22:08:18.581 | append    | 1             | 1
+5               | 2026-12-24 22:08:20.526 | append    | 1             | 2
+6               | 2026-12-24 22:08:22.025 | append    | 1             | 3
+7               | 2026-12-24 22:08:23.829 | append    | 2             | 5
+8               | 2026-12-24 22:08:25.212 | append    | NULL          | 5
+9               | 2026-12-24 22:08:26.589 | append    | NULL          | 5
+10              | 2026-12-24 22:10:09.075 | append    | NULL          | 5
+11              | 2026-12-24 22:10:11.631 | append    | 2             | 7
+12              | 2026-12-24 22:10:13.511 | append    | 2             | 9
+13              | 2026-12-24 22:10:15.196 | append    | NULL          | 9
+================================================================================

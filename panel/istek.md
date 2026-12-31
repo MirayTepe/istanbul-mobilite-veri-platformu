@@ -2,9 +2,10 @@
 
 ## Bulgum
 
-① Panelde baktığım sayfanın adresi:
-② Orada gördüğüm şey:
-③ Nedeni (tahminse "tahmin" yazdım, doğruladıysam kaynağını yazdım):
+① Panelde baktığım sayfanın adresi: https://redesigned-space-palm-tree-9g9jgqvqj46fpvvp-8000.app.github.dev/kesfet.html#kopru-5
+② Orada gördüğüm şey: Yavuz Sultan Selim Köprüsü'nde trafik haftanın her günü akşam iş çıkışında değil, gece 03.00'te en yavaş (84–89 km/sa) akıyor; gündüz 08.00'de ise 102 km/sa hıza ulaşıyor.
+③ Nedeni: tahmin: gece saatlerinde ağır vasıta ve transit yük taşımacılığı geçişlerinin yoğunlaşması.
+
 
 Adresin sonu neye baktığımı söyler: #hat-M2 M2 hattı, #hat-M2:Taksim M2'nin Taksim istasyonu, #kopru-1 köprüler listesindeki ilk köprü. Adresteki %C5%9F gibi parçalar kodlanmış Türkçe harflerdir.
 

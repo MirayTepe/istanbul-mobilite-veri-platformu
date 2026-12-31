@@ -24,11 +24,12 @@ with DAG(
     dag_id="u10_2_uyari",
     schedule=None,
     max_active_runs=1,
-    default_args={
+        default_args={
         "cwd": KOK,
         "retries": 2,
         "retry_delay": pendulum.duration(seconds=15),
         # ① Görev başarısız olunca
+        "on_failure_callback": uyari_gonder,
     },
 ):
 

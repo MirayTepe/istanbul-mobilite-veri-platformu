@@ -78,6 +78,5 @@ with DAG(
                          on_success_callback=yayin_haberi)
 
     # ① Köprü raporu ve günlük yolculuk hazır olunca panel_verisi, ardından denetim ve yayin
-        # ① Köprü raporu ve günlük yolculuk hazır olunca panel_verisi, ardından denetim ve yayin
     [kopru, yolculuk] >> panel_verisi >> denetim >> yayin
 

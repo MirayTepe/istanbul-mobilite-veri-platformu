@@ -1,8 +1,8 @@
 {
   "ad": "Miray Tepe",
-  "unvan": "",
-  "linkedin": "",
+  "unvan": "Yazılım Mühendisiyim, Java Backend ağırlıklı çalışıyorum.",
+  "linkedin": "https://www.linkedin.com/in/miraytepe/",
   "github": "https://github.com/MirayTepe/istanbul-mobilite-veri-platformu",
-  "hata": "",
-  "karar": ""
+  "hata": "Veri kaynağı 4. sayfada hata verip durduğunda eksik veriyle rapor üretilmesini engelledim; sadece başarısız parçayı yeniden indirerek zinciri kaldığı yerden tamamladım.",
+  "karar": "Paneli saate değil hem köprü hem de yolculuk tablolarının tamamlanmasına bağladım; çünkü iki koldan biri gecikirse panel eksik veriyle güncellenirdi."
 }
